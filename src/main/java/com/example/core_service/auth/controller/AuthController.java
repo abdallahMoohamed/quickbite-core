@@ -1,33 +1,74 @@
 package com.example.core_service.auth.controller;
 
+import com.example.core_service.auth.dto.ForgetPasswordDto;
+import com.example.core_service.auth.dto.LoginDto;
 import com.example.core_service.auth.dto.RegisterDto;
-import com.example.core_service.auth.dto.RegisterResponse;
+import com.example.core_service.common.responses.ApiResponse;
+import com.example.core_service.common.responses.AuthResponse;
+import com.example.core_service.auth.dto.ResetPasswordDto;
 import com.example.core_service.auth.service.AuthService;
+import com.example.core_service.common.responses.UserResponse;
+import com.example.core_service.security.cookie.CookieUtils;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.factory.UserFactory;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
     private final UserFactory userFactory;
+    private final CookieUtils cookieUtils;
 
-    public AuthController(AuthService authService, UserFactory userFactory) {
+    public AuthController(AuthService authService, UserFactory userFactory, CookieUtils cookieUtils) {
         this.authService = authService;
         this.userFactory = userFactory;
+        this.cookieUtils = cookieUtils;
     }
+
 
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public RegisterResponse register(@Valid @RequestBody RegisterDto registerDto) {
-        // Validate user by factory class and create a new User entity
+    public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterDto registerDto) {
         User newUser = userFactory.create(registerDto);
-        // Return the response from AuthService
-        return authService.createUser(newUser);
+        UserResponse user = authService.createUser(newUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(user));
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @Valid @RequestBody LoginDto loginDto,
+            HttpServletResponse response
+    ) {
+        // Authenticate user and get tokens
+        AuthResponse result = authService.login(loginDto.email(), loginDto.password());
+        // Set cookies for access and refresh tokens
+        cookieUtils.setAuthCookies(response, result.accessToken(), result.refreshToken());
+        // Respond with user data
+        return ResponseEntity.ok(ApiResponse.success(result));
+    }
 
+    @PostMapping("/forget-password")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<ApiResponse<Map<String, String>>> forgetPassword(
+            @Valid @RequestBody
+            ForgetPasswordDto forgetPasswordDto
+    ) {
+        authService.forgetPassword(forgetPasswordDto.email());
+        return ResponseEntity.ok(ApiResponse.success("OTP sent to email"));
+    }
+
+    @PatchMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Map<String, String>>> resetPassword(
+            @Valid @RequestBody
+            ResetPasswordDto resetPasswordDto
+    ) {
+        authService.resetPassword(resetPasswordDto);
+        return ResponseEntity.ok(ApiResponse.success("Password reset successfully!"));
+    }
 }

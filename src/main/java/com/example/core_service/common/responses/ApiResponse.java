@@ -4,10 +4,17 @@ import java.util.Map;
 
 public record ApiResponse<T>(
         boolean success,
-        T body
+        T data
 ) {
-    public static <T> ApiResponse<T> success(T body) {
-        return new ApiResponse<>(true, body);
+    public static <T> ApiResponse<T> success(T data) {
+        return new ApiResponse<>(true, data);
+    }
+
+    public static ApiResponse<Map<String, String>> success(String message) {
+        return new ApiResponse<>(
+                true,
+                Map.of("message", message)
+        );
     }
 
     public static ApiResponse<Map<String, String>> failure(String message) {

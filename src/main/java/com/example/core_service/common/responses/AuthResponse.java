@@ -1,7 +1,7 @@
-package com.example.core_service.auth.dto;
+package com.example.core_service.common.responses;
 
 
-public record RegisterResponse(
+public record AuthResponse(
         UserResponse user,
         String accessToken,
         String refreshToken
