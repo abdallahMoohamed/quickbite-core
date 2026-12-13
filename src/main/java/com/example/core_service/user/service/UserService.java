@@ -19,4 +19,16 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
         return UserResponse.from(user);
     }
+
+    public UserResponse updateUser(Integer id, User user) {
+        // Find the existing user by ID
+        User updatedUser = userRepository.findByIdAndDeletedAtIsNull(id)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        // Update the user data
+        updatedUser.setName(user.getName() != null ? user.getName() : updatedUser.getName());
+        updatedUser.setPhone(user.getPhone() != null ? user.getPhone() : updatedUser.getPhone());
+        userRepository.save(updatedUser);
+        // Return the updated user response
+        return UserResponse.from(updatedUser);
+    }
 }
