@@ -2,6 +2,7 @@ package com.example.core_service.auth.service;
 
 import com.example.core_service.auth.dto.ResetPasswordDto;
 import com.example.core_service.common.responses.AuthResponse;
+import com.example.core_service.common.responses.TokenResponse;
 import com.example.core_service.common.responses.UserResponse;
 import com.example.core_service.auth.exception.CannotSignupAsAdmin;
 import com.example.core_service.auth.exception.InvalidCredentialsException;
@@ -16,6 +17,8 @@ import com.example.core_service.user.repository.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -27,19 +30,23 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final OtpService otpService;
     private final PasswordEncoder passwordEncoder;
+    private final UserDetailsService userDetailsService;
+
 
     public AuthService(
             UserRepository userRepository,
             JwtService jwtService,
             AuthenticationManager authenticationManager,
             OtpService otpService,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            UserDetailsService userDetailsService
     ) {
         this.userRepository = userRepository;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.otpService = otpService;
         this.passwordEncoder = passwordEncoder;
+        this.userDetailsService = userDetailsService;
     }
 
     // Register a new user
@@ -108,5 +115,23 @@ public class AuthService {
         user.setPasswordHash(hashedPassword);
         userRepository.save(user);
 
+    }
+
+    // Refresh token
+    public TokenResponse refreshAccessToken(String refreshToken) {
+        // Extract username from refresh token
+        String username = jwtService.extractUsername(refreshToken);
+        if (username == null) {
+            throw new InvalidCredentialsException("Invalid refresh token");
+        }
+        // Validate refresh token
+        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        if (!jwtService.isRefreshTokenValid(refreshToken, userDetails)) {
+            throw new InvalidCredentialsException("Invalid refresh token");
+        }
+        // Generate new access token
+        String newAccessToken = jwtService.generateAccessToken((CustomUserDetails) userDetails);
+        // Return new access token
+        return new TokenResponse(newAccessToken);
     }
 }

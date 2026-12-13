@@ -27,23 +27,17 @@ public class CookieUtils {
 
     // Set access and refresh token cookies
     public void setAuthCookies(HttpServletResponse response, String accessToken, String refreshToken) {
-        addCookie(
-                response,
-                ACCESS_TOKEN,
-                accessToken,
-                ACCESS_TOKEN_MAX_AGE
-        );
+        addCookie(response, ACCESS_TOKEN, accessToken, ACCESS_TOKEN_MAX_AGE);
+        addCookie(response, REFRESH_TOKEN, refreshToken, REFRESH_TOKEN_MAX_AGE);
+    }
 
-        addCookie(
-                response,
-                REFRESH_TOKEN,
-                refreshToken,
-                REFRESH_TOKEN_MAX_AGE
-        );
+    // Set Access Token Cookie
+    public void setAccessToken(HttpServletResponse response, String accessToken) {
+        addCookie(response, ACCESS_TOKEN, accessToken, ACCESS_TOKEN_MAX_AGE);
     }
 
     // Add a cookie
-    public void addCookie(
+    private void addCookie(
             HttpServletResponse response,
             String name,
             String value,
@@ -62,7 +56,7 @@ public class CookieUtils {
     }
 
     // Get a cookie by name
-    public Optional<String> getCookie(HttpServletRequest request, String name) {
+    private Optional<String> getCookie(HttpServletRequest request, String name) {
         if (request.getCookies() == null) {
             return Optional.empty();
         }
@@ -84,7 +78,7 @@ public class CookieUtils {
     }
 
     // Clear a specific cookie
-    public void clearCookie(HttpServletResponse response, String name) {
+    private void clearCookie(HttpServletResponse response, String name) {
         ResponseCookie cookie = ResponseCookie
                 .from(name, "")
                 .httpOnly(true)

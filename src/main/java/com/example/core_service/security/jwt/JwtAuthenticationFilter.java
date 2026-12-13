@@ -41,10 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
 
         // Extract token from Authorization header or cookies
-        String token = Optional.ofNullable(request.getHeader("Authorization"))
-                .filter(header -> header.startsWith("Bearer "))
-                .map(header -> header.substring(7))
-                .orElseGet(() -> cookieUtils.getAccessToken(request).orElse(null));
+        String token = cookieUtils.getAccessToken(request).orElse(null);
 
         if (token == null) {
             filterChain.doFilter(request, response);

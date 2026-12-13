@@ -1,20 +1,20 @@
 package com.example.core_service.auth.controller;
 
-import com.example.core_service.auth.dto.ForgetPasswordDto;
-import com.example.core_service.auth.dto.LoginDto;
-import com.example.core_service.auth.dto.RegisterDto;
+import com.example.core_service.auth.dto.*;
 import com.example.core_service.common.responses.ApiResponse;
 import com.example.core_service.common.responses.AuthResponse;
-import com.example.core_service.auth.dto.ResetPasswordDto;
 import com.example.core_service.auth.service.AuthService;
+import com.example.core_service.common.responses.TokenResponse;
 import com.example.core_service.common.responses.UserResponse;
 import com.example.core_service.security.cookie.CookieUtils;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.factory.UserFactory;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -70,5 +70,21 @@ public class AuthController {
     ) {
         authService.resetPassword(resetPasswordDto);
         return ResponseEntity.ok(ApiResponse.success("Password reset successfully!"));
+    }
+
+    @PostMapping("/refresh-token")
+    public ResponseEntity<ApiResponse<TokenResponse>> refreshAccessToken(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        // Extract refresh token from request
+        String refreshToken = cookieUtils.getRefreshToken(request)
+                .orElseThrow(() -> new BadCredentialsException("Refresh token is required"));
+        // Refresh access token
+        TokenResponse newAccessToken = authService.refreshAccessToken(refreshToken);
+        // Set new access token in cookie
+        cookieUtils.setAccessToken(response, newAccessToken.accessToken());
+        // Respond with new access token
+        return ResponseEntity.ok(ApiResponse.success(newAccessToken));
     }
 }
