@@ -1,4 +1,4 @@
-package com.example.core_service.auth.dto;
+package com.example.core_service.user.dto;
 
 import jakarta.validation.constraints.Size;
 

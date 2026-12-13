@@ -2,7 +2,7 @@ package com.example.core_service.user.factory;
 
 
 import com.example.core_service.auth.dto.RegisterDto;
-import com.example.core_service.auth.dto.UpdateUserDto;
+import com.example.core_service.user.dto.UpdateUserDto;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.enums.SystemRole;
 import org.springframework.security.crypto.password.PasswordEncoder;
