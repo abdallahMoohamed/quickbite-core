@@ -1,4 +1,4 @@
-package com.example.core_service.common.responses;
+package com.example.core_service.user.responses;
 
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.enums.SystemRole;

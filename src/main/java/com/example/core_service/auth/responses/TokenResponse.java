@@ -1,4 +1,4 @@
-package com.example.core_service.common.responses;
+package com.example.core_service.auth.responses;
 
 public record TokenResponse(
         String accessToken
