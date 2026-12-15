@@ -4,9 +4,9 @@ import com.example.core_service.auth.exception.CannotSignupAsAdmin;
 import com.example.core_service.auth.exception.InvalidCredentialsException;
 import com.example.core_service.common.logging.CorrelationIdFilter;
 import com.example.core_service.common.responses.ApiResponse;
+import com.example.core_service.customerAddress.excpetion.NotAddressOwnerException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -70,6 +70,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleBadCredentials(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.failure(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NotAddressOwnerException.class)
+    public ResponseEntity<ApiResponse<Map<String, String>>> handleNotAddressOwner(NotAddressOwnerException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.failure(ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
