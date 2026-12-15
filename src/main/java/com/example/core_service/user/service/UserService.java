@@ -1,7 +1,7 @@
 package com.example.core_service.user.service;
 
 import com.example.core_service.common.exception.NotFoundException;
-import com.example.core_service.common.responses.UserResponse;
+import com.example.core_service.user.responses.UserResponse;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.repository.UserRepository;
 import org.springframework.stereotype.Service;

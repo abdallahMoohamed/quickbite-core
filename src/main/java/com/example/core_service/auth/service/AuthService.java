@@ -1,9 +1,9 @@
 package com.example.core_service.auth.service;
 
 import com.example.core_service.auth.dto.ResetPasswordDto;
-import com.example.core_service.common.responses.AuthResponse;
-import com.example.core_service.common.responses.TokenResponse;
-import com.example.core_service.common.responses.UserResponse;
+import com.example.core_service.auth.responses.AuthResponse;
+import com.example.core_service.auth.responses.TokenResponse;
+import com.example.core_service.user.responses.UserResponse;
 import com.example.core_service.auth.exception.CannotSignupAsAdmin;
 import com.example.core_service.auth.exception.InvalidCredentialsException;
 import com.example.core_service.common.exception.NotFoundException;

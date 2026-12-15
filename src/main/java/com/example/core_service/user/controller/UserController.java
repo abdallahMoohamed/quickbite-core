@@ -3,7 +3,7 @@ package com.example.core_service.user.controller;
 
 import com.example.core_service.user.dto.UpdateUserDto;
 import com.example.core_service.common.responses.ApiResponse;
-import com.example.core_service.common.responses.UserResponse;
+import com.example.core_service.user.responses.UserResponse;
 import com.example.core_service.security.custom_user.CustomUserDetails;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.factory.UserFactory;

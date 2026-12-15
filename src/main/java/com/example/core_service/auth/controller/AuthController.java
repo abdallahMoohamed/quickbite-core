@@ -2,10 +2,10 @@ package com.example.core_service.auth.controller;
 
 import com.example.core_service.auth.dto.*;
 import com.example.core_service.common.responses.ApiResponse;
-import com.example.core_service.common.responses.AuthResponse;
+import com.example.core_service.auth.responses.AuthResponse;
 import com.example.core_service.auth.service.AuthService;
-import com.example.core_service.common.responses.TokenResponse;
-import com.example.core_service.common.responses.UserResponse;
+import com.example.core_service.auth.responses.TokenResponse;
+import com.example.core_service.user.responses.UserResponse;
 import com.example.core_service.security.cookie.CookieUtils;
 import com.example.core_service.user.entity.User;
 import com.example.core_service.user.factory.UserFactory;
